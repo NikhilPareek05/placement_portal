@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Company Registration - Placement Portal{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-lg border-0 card-hover">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <div class="icon-circle bg-info mx-auto mb-3">
+                        <i class="bi bi-building text-white fs-3"></i>
+                    </div>
+                    <h3 class="fw-bold">Company Registration</h3>
+                    <p class="text-muted">Register your company for campus placements</p>
+                </div>
+
+                <form method="POST" action="{{ url_for('register_company') }}">
+                    <div class="mb-3">
+                        <label for="name" class="form-label fw-semibold">Company Name *</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-building"></i></span>
+                            <input type="text" class="form-control" id="name" name="name" placeholder="Acme Corporation" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label fw-semibold">Company Email *</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                            <input type="email" class="form-control" id="email" name="email" placeholder="hr@company.com" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label fw-semibold">Password *</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                            <input type="password" class="form-control" id="password" name="password" placeholder="Create a strong password" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="website" class="form-label fw-semibold">Website</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-globe"></i></span>
+                            <input type="url" class="form-control" id="website" name="website" placeholder="https://www.company.com">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label fw-semibold">Company Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="3" placeholder="Tell us about your company..."></textarea>
+                    </div>
+
+                    <div class="alert alert-info py-2">
+                        <i class="bi bi-info-circle"></i> Your registration will be reviewed by the admin. You can log in once approved.
+                    </div>
+
+                    <button type="submit" class="btn btn-info w-100 btn-lg fw-semibold text-white">
+                        <i class="bi bi-send"></i> Submit Registration
+                    </button>
+                </form>
+
+                <hr class="my-4">
+                <div class="text-center">
+                    <p class="mb-0">Already registered? <a href="{{ url_for('login') }}" class="fw-semibold">Sign In</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

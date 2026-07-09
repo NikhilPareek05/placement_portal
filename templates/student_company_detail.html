@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ company.name }} - Company Details{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold"><i class="bi bi-building"></i> {{ company.name }}</h2>
+    <a href="{{ url_for('student_companies') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-arrow-left"></i> Back to Organizations</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center p-4">
+                <div class="icon-circle bg-info mx-auto mb-3">
+                    <i class="bi bi-building text-white fs-3"></i>
+                </div>
+                <h4 class="fw-bold">{{ company.name }}</h4>
+                <hr>
+                <div class="text-start">
+                    <p><i class="bi bi-envelope"></i> <strong>Email:</strong> {{ company.email }}</p>
+                    {% if company.website %}
+                    <p><i class="bi bi-globe"></i> <strong>Website:</strong> <a href="{{ company.website }}" target="_blank">{{ company.website }}</a></p>
+                    {% endif %}
+                    {% if company.description %}
+                    <p><i class="bi bi-info-circle"></i> <strong>About:</strong> {{ company.description }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="fw-bold"><i class="bi bi-briefcase"></i> Current Drives</h5>
+                <hr>
+                {% if drives %}
+                <div class="row g-3">
+                    {% for drive in drives %}
+                    <div class="col-12">
+                        <div class="card bg-light border-0 card-hover">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h6 class="fw-bold mb-1">{{ drive.title }}</h6>
+                                        {% if drive.job_title %}
+                                        <small class="text-primary"><i class="bi bi-person-workspace"></i> {{ drive.job_title }}</small>
+                                        {% endif %}
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <a href="{{ url_for('student_drive_detail', drive_id=drive.id) }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-eye"></i> View Details</a>
+                                    </div>
+                                </div>
+                                <div class="mt-2">
+                                    {% if drive.salary_package %}
+                                    <span class="badge bg-light text-dark border"><i class="bi bi-currency-rupee"></i> {{ drive.salary_package }}</span>
+                                    {% endif %}
+                                    {% if drive.location %}
+                                    <span class="badge bg-light text-dark border"><i class="bi bi-geo-alt"></i> {{ drive.location }}</span>
+                                    {% endif %}
+                                    <span class="badge bg-light text-dark border"><i class="bi bi-star"></i> Min CGPA: {{ drive.min_cgpa }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3">No active drives from this company.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

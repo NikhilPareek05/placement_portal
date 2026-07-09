@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Browse Drives - Placement Portal{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold"><i class="bi bi-briefcase"></i> Available Placement Drives</h2>
+    <a href="{{ url_for('student_dashboard') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-arrow-left"></i> Dashboard</a>
+</div>
+
+{% if drives %}
+<div class="row g-4">
+    {% for drive in drives %}
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm card-hover h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h5 class="card-title fw-bold mb-0">{{ drive.title }}</h5>
+                    <span class="badge status-{{ drive.status }}">{{ drive.status|capitalize }}</span>
+                </div>
+                <p class="text-info fw-semibold mb-1"><i class="bi bi-building"></i> {{ drive.company.name }}</p>
+                {% if drive.job_title %}
+                <p class="text-primary small mb-2"><i class="bi bi-person-workspace"></i> {{ drive.job_title }}</p>
+                {% endif %}
+
+                {% if drive.description %}
+                <p class="text-muted small">{{ drive.description[:150] }}{{ '...' if drive.description|length > 150 else '' }}</p>
+                {% endif %}
+
+                <div class="row mb-3">
+                    {% if drive.salary_package %}
+                    <div class="col-auto">
+                        <span class="badge bg-light text-dark border"><i class="bi bi-currency-rupee"></i> {{ drive.salary_package }}</span>
+                    </div>
+                    {% endif %}
+                    {% if drive.location %}
+                    <div class="col-auto">
+                        <span class="badge bg-light text-dark border"><i class="bi bi-geo-alt"></i> {{ drive.location }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="col-auto">
+                        <span class="badge bg-light text-dark border"><i class="bi bi-star"></i> Min CGPA: {{ drive.min_cgpa }}</span>
+                    </div>
+                    {% if drive.last_date %}
+                    <div class="col-auto">
+                        <span class="badge bg-light text-dark border"><i class="bi bi-calendar"></i> {{ drive.last_date.strftime('%d %b %Y') }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('student_drive_detail', drive_id=drive.id) }}" class="btn btn-outline-primary btn-sm flex-grow-1">
+                        <i class="bi bi-eye"></i> View Details
+                    </a>
+                    {% if drive.id in applied_drive_ids %}
+                        <button class="btn btn-secondary btn-sm flex-grow-1" disabled>
+                            <i class="bi bi-check-circle"></i> Already Applied
+                        </button>
+                    {% elif current_user.cgpa and current_user.cgpa < drive.min_cgpa %}
+                        <button class="btn btn-outline-danger btn-sm flex-grow-1" disabled>
+                            <i class="bi bi-x-circle"></i> CGPA Below
+                        </button>
+                    {% else %}
+                        <form method="POST" action="{{ url_for('student_apply', drive_id=drive.id) }}" class="flex-grow-1">
+                            <button type="submit" class="btn btn-success btn-sm w-100">
+                                <i class="bi bi-send"></i> Apply
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card border-0 shadow-sm">
+    <div class="card-body text-center py-5">
+        <i class="bi bi-briefcase text-muted" style="font-size: 3rem;"></i>
+        <p class="text-muted mt-2">No approved placement drives available right now.</p>
+        <p class="text-muted">Check back later for new opportunities!</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

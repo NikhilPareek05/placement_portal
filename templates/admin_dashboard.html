@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - Placement Portal{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold"><i class="bi bi-speedometer2"></i> Admin Dashboard</h2>
+    <div>
+        <a href="{{ url_for('admin_students') }}" class="btn btn-outline-success btn-sm me-1"><i class="bi bi-mortarboard"></i> All Students</a>
+        <a href="{{ url_for('admin_companies') }}" class="btn btn-outline-info btn-sm"><i class="bi bi-building"></i> All Organizations</a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card border-0 shadow-sm text-center p-4">
+            <div class="icon-circle bg-success mx-auto mb-3">
+                <i class="bi bi-mortarboard text-white fs-3"></i>
+            </div>
+            <h2 class="fw-bold mb-0">{{ total_students }}</h2>
+            <p class="text-muted mb-0">Total Students</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card border-0 shadow-sm text-center p-4">
+            <div class="icon-circle bg-info mx-auto mb-3">
+                <i class="bi bi-building text-white fs-3"></i>
+            </div>
+            <h2 class="fw-bold mb-0">{{ total_companies }}</h2>
+            <p class="text-muted mb-0">Total Companies</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card border-0 shadow-sm text-center p-4">
+            <div class="icon-circle bg-warning mx-auto mb-3">
+                <i class="bi bi-briefcase text-white fs-3"></i>
+            </div>
+            <h2 class="fw-bold mb-0">{{ total_drives }}</h2>
+            <p class="text-muted mb-0">Placement Drives</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card border-0 shadow-sm text-center p-4">
+            <div class="icon-circle bg-danger mx-auto mb-3">
+                <i class="bi bi-file-earmark-text text-white fs-3"></i>
+            </div>
+            <h2 class="fw-bold mb-0">{{ total_applications }}</h2>
+            <p class="text-muted mb-0">Applications</p>
+        </div>
+    </div>
+</div>
+
+<!-- Registered Companies -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="fw-bold"><i class="bi bi-building text-info"></i> Registered Companies</h5>
+                <hr>
+                {% if registered_companies %}
+                    {% for company in registered_companies %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span>{{ company.name }}</span>
+                        <span class="badge bg-success">Approved</span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted mb-0">No approved companies yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="fw-bold"><i class="bi bi-exclamation-circle text-warning"></i> Company Applications</h5>
+                <hr>
+                {% if pending_companies_list %}
+                    {% for company in pending_companies_list %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span>{{ company.name }}</span>
+                        <div class="d-flex gap-1">
+                            <form method="POST" action="{{ url_for('admin_approve_company', company_id=company.id) }}" class="d-inline">
+                                <button class="btn btn-success btn-sm" title="Approve"><i class="bi bi-check-lg"></i></button>
+                            </form>
+                            <span class="badge status-pending">Pending</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted mb-0">No pending company applications.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Drives for Approval -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <h5 class="fw-bold"><i class="bi bi-exclamation-triangle text-danger"></i> Drives for Approval</h5>
+        <hr>
+        {% if pending_drives_list %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Sr No</th>
+                        <th>Drive Name</th>
+                        <th>Company</th>
+                        <th>Job Title</th>
+                        <th>Salary</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for drive in pending_drives_list %}
+                    <tr>
+                        <td>{{ drive.id }}</td>
+                        <td><strong>{{ drive.title }}</strong></td>
+                        <td>{{ drive.company.name }}</td>
+                        <td>{{ drive.job_title or '-' }}</td>
+                        <td>{{ drive.salary_package or '-' }}</td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a href="{{ url_for('admin_drive_detail', drive_id=drive.id) }}" class="btn btn-outline-primary btn-sm" title="View Details"><i class="bi bi-eye"></i></a>
+                                <form method="POST" action="{{ url_for('admin_approve_drive', drive_id=drive.id) }}" class="d-inline">
+                                    <button class="btn btn-success btn-sm" title="Approve"><i class="bi bi-check-lg"></i> Approve</button>
+                                </form>
+                                <form method="POST" action="{{ url_for('admin_reject_drive', drive_id=drive.id) }}" class="d-inline">
+                                    <button class="btn btn-danger btn-sm" title="Reject"><i class="bi bi-x-lg"></i> Reject</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p class="text-muted mb-0">No drives pending approval.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Registered Students -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <h5 class="fw-bold"><i class="bi bi-mortarboard text-success"></i> Registered Students</h5>
+        <hr>
+        {% if recent_students %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Sr No</th>
+                        <th>Name</th>
+                        <th>Branch</th>
+                        <th>CGPA</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in recent_students %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><strong>{{ student.name }}</strong></td>
+                        <td>{{ student.branch or '-' }}</td>
+                        <td>{{ student.cgpa or '-' }}</td>
+                        <td>
+                            {% if student.is_active %}
+                                <span class="badge bg-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-danger">Deactivated</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a href="{{ url_for('admin_student_profile', student_id=student.id) }}" class="btn btn-outline-primary btn-sm" title="View Profile"><i class="bi bi-eye"></i></a>
+                                <form method="POST" action="{{ url_for('admin_blacklist_student', student_id=student.id) }}" class="d-inline">
+                                    {% if student.is_active %}
+                                    <button class="btn btn-danger btn-sm" title="Blacklist"><i class="bi bi-slash-circle"></i></button>
+                                    {% else %}
+                                    <button class="btn btn-outline-success btn-sm" title="Reactivate"><i class="bi bi-arrow-counterclockwise"></i></button>
+                                    {% endif %}
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p class="text-muted mb-0">No students registered yet.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Ongoing Drives -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <h5 class="fw-bold"><i class="bi bi-briefcase text-warning"></i> Ongoing Drives</h5>
+        <hr>
+        {% if ongoing_drives %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Sr No</th>
+                        <th>Drive Name</th>
+                        <th>Company</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for drive in ongoing_drives %}
+                    <tr>
+                        <td>{{ drive.id }}</td>
+                        <td><strong>{{ drive.title }}</strong></td>
+                        <td>{{ drive.company.name }}</td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a href="{{ url_for('admin_drive_detail', drive_id=drive.id) }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-eye"></i> View Details</a>
+                                <form method="POST" action="{{ url_for('admin_close_drive', drive_id=drive.id) }}" class="d-inline">
+                                    <button class="btn btn-secondary btn-sm"><i class="bi bi-check-circle"></i> Mark as Complete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p class="text-muted mb-0">No ongoing drives at the moment.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Student Applications -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <h5 class="fw-bold"><i class="bi bi-file-earmark-text text-primary"></i> Student Applications</h5>
+        <hr>
+        {% if recent_applications %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Sr No</th>
+                        <th>Student Name</th>
+                        <th>Drive</th>
+                        <th>Company</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in recent_applications %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><strong>{{ app.student.name }}</strong></td>
+                        <td>{{ app.drive.title }}</td>
+                        <td>{{ app.drive.company.name }}</td>
+                        <td><small>{{ app.applied_at.strftime('%d/%m/%Y') }}</small></td>
+                        <td><span class="badge status-{{ app.status }}">{{ app.status|capitalize }}</span></td>
+                        <td>
+                            <a href="{{ url_for('admin_student_profile', student_id=app.student.id) }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-eye"></i> View</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p class="text-muted mb-0">No student applications yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

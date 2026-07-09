@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Manage Drives - Placement Portal{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold"><i class="bi bi-briefcase"></i> Manage Placement Drives</h2>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-arrow-left"></i> Back to Dashboard</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        {% if drives %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Drive Title</th>
+                        <th>Company</th>
+                        <th>Salary</th>
+                        <th>Location</th>
+                        <th>Min CGPA</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for drive in drives %}
+                    <tr>
+                        <td>{{ drive.id }}</td>
+                        <td><strong>{{ drive.title }}</strong></td>
+                        <td>{{ drive.company.name }}</td>
+                        <td>{{ drive.salary_package or '-' }}</td>
+                        <td>{{ drive.location or '-' }}</td>
+                        <td>{{ drive.min_cgpa }}</td>
+                        <td>
+                            <span class="badge status-{{ drive.status }}">{{ drive.status|capitalize }}</span>
+                        </td>
+                        <td><small>{{ drive.created_at.strftime('%d %b %Y') }}</small></td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a href="{{ url_for('admin_drive_detail', drive_id=drive.id) }}" class="btn btn-outline-primary btn-sm" title="View Details"><i class="bi bi-eye"></i></a>
+                                {% if drive.status == 'pending' %}
+                                <form method="POST" action="{{ url_for('admin_approve_drive', drive_id=drive.id) }}" class="d-inline">
+                                    <button class="btn btn-success btn-sm" title="Approve"><i class="bi bi-check-lg"></i></button>
+                                </form>
+                                <form method="POST" action="{{ url_for('admin_reject_drive', drive_id=drive.id) }}" class="d-inline">
+                                    <button class="btn btn-danger btn-sm" title="Reject"><i class="bi bi-x-lg"></i></button>
+                                </form>
+                                {% elif drive.status == 'approved' %}
+                                <form method="POST" action="{{ url_for('admin_close_drive', drive_id=drive.id) }}" class="d-inline">
+                                    <button class="btn btn-info btn-sm" title="Mark as Complete"><i class="bi bi-check-circle"></i></button>
+                                </form>
+                                <form method="POST" action="{{ url_for('admin_reject_drive', drive_id=drive.id) }}" class="d-inline">
+                                    <button class="btn btn-warning btn-sm" title="Reject"><i class="bi bi-x-lg"></i></button>
+                                </form>
+                                {% elif drive.status == 'rejected' %}
+                                <form method="POST" action="{{ url_for('admin_approve_drive', drive_id=drive.id) }}" class="d-inline">
+                                    <button class="btn btn-success btn-sm" title="Approve"><i class="bi bi-check-lg"></i></button>
+                                </form>
+                                {% else %}
+                                <span class="text-muted">Closed</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-briefcase text-muted" style="font-size: 3rem;"></i>
+            <p class="text-muted mt-2">No placement drives yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

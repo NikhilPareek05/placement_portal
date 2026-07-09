@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Applicants - {{ drive.title }} - Placement Portal{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold"><i class="bi bi-people"></i> Applicants</h2>
+        <p class="text-muted mb-0">Drive: <strong>{{ drive.title }}</strong> | Status: <span class="badge status-{{ drive.status }}">{{ drive.status|capitalize }}</span></p>
+    </div>
+    <a href="{{ url_for('company_drives') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-arrow-left"></i> Back to Drives</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        {% if applications %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Student Name</th>
+                        <th>Email</th>
+                        <th>Branch</th>
+                        <th>CGPA</th>
+                        <th>Resume</th>
+                        <th>Applied On</th>
+                        <th>Status</th>
+                        <th>Update Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in applications %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><strong>{{ app.student.name }}</strong></td>
+                        <td>{{ app.student.email }}</td>
+                        <td>{{ app.student.branch or '-' }}</td>
+                        <td>
+                            <span class="badge {{ 'bg-success' if app.student.cgpa and app.student.cgpa >= 7 else 'bg-warning text-dark' if app.student.cgpa and app.student.cgpa >= 5 else 'bg-danger' }}">
+                                {{ app.student.cgpa or 'N/A' }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if app.student.resume_path %}
+                            <a href="{{ url_for('uploaded_file', filename=app.student.resume_path.replace('\\', '/').split('/')[-1]) }}" class="btn btn-outline-primary btn-sm" target="_blank">
+                                <i class="bi bi-file-earmark-pdf"></i> View
+                            </a>
+                            {% else %}
+                            <span class="text-muted">Not uploaded</span>
+                            {% endif %}
+                        </td>
+                        <td><small>{{ app.applied_at.strftime('%d %b %Y') }}</small></td>
+                        <td><span class="badge status-{{ app.status }}">{{ app.status|capitalize }}</span></td>
+                        <td>
+                            <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#reviewModal{{ app.id }}">
+                                <i class="bi bi-pencil-square"></i> Review
+                            </button>
+                            <!-- Review Modal -->
+                            <div class="modal fade" id="reviewModal{{ app.id }}" tabindex="-1">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Review: {{ app.student.name }}</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <form method="POST" action="{{ url_for('company_update_application', app_id=app.id) }}">
+                                            <div class="modal-body">
+                                                <p><strong>Student:</strong> {{ app.student.name }}</p>
+                                                <p><strong>Branch:</strong> {{ app.student.branch or '-' }}</p>
+                                                <p><strong>Drive:</strong> {{ drive.title }}</p>
+                                                <p><strong>Job Title:</strong> {{ drive.job_title or '-' }}</p>
+                                                <hr>
+                                                <div class="mb-3">
+                                                    <label class="form-label fw-semibold">Status *</label>
+                                                    <select name="status" class="form-select" required>
+                                                        <option value="shortlisted" {{ 'selected' if app.status == 'shortlisted' else '' }}>Shortlisted</option>
+                                                        <option value="selected" {{ 'selected' if app.status == 'selected' else '' }}>Selected</option>
+                                                        <option value="rejected" {{ 'selected' if app.status == 'rejected' else '' }}>Rejected</option>
+                                                    </select>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label fw-semibold">Interview Type</label>
+                                                    <select name="interview_type" class="form-select">
+                                                        <option value="">-- Select --</option>
+                                                        <option value="In-person" {{ 'selected' if app.interview_type == 'In-person' else '' }}>In-person</option>
+                                                        <option value="Online" {{ 'selected' if app.interview_type == 'Online' else '' }}>Online</option>
+                                                        <option value="Telephonic" {{ 'selected' if app.interview_type == 'Telephonic' else '' }}>Telephonic</option>
+                                                    </select>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label fw-semibold">Remark</label>
+                                                    <textarea name="remark" class="form-control" rows="2" placeholder="Any notes...">{{ app.remark or '' }}</textarea>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Save</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-people text-muted" style="font-size: 3rem;"></i>
+            <p class="text-muted mt-2">No applicants for this drive yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

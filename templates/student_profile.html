@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Edit Profile - Placement Portal{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold"><i class="bi bi-person-circle"></i> Edit Profile</h2>
+            <a href="{{ url_for('student_dashboard') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-arrow-left"></i> Dashboard</a>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('student_profile') }}" enctype="multipart/form-data">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="name" class="form-label fw-semibold">Full Name</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                <input type="text" class="form-control" id="name" name="name" value="{{ current_user.name }}">
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Email</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                <input type="email" class="form-control" value="{{ current_user.email }}" disabled>
+                            </div>
+                            <small class="text-muted">Email cannot be changed.</small>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="phone" class="form-label fw-semibold">Phone</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                                <input type="text" class="form-control" id="phone" name="phone" value="{{ current_user.phone or '' }}">
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="branch" class="form-label fw-semibold">Branch</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-book"></i></span>
+                                <select class="form-select" id="branch" name="branch">
+                                    <option value="">Select Branch</option>
+                                    {% for b in ['Computer Science', 'Electronics', 'Mechanical', 'Electrical', 'Civil', 'Data Science', 'Other'] %}
+                                    <option value="{{ b }}" {{ 'selected' if current_user.branch == b else '' }}>{{ b }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="cgpa" class="form-label fw-semibold">CGPA</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-star"></i></span>
+                                <input type="number" class="form-control" id="cgpa" name="cgpa" step="0.01" min="0" max="10" value="{{ current_user.cgpa or '' }}">
+                            </div>
+                        </div>
+                    </div>
+
+      
+                    <div class="mb-3">
+                        <label for="resume" class="form-label fw-semibold">Upload Resume (PDF, max 5MB)</label>
+                        <input class="form-control" type="file" id="resume" name="resume" accept=".pdf,.doc,.docx">
+                        {% if current_user.resume_path %}
+                        <div class="mt-2">
+                            <span class="badge bg-success"><i class="bi bi-check-circle"></i> Resume uploaded</span>
+                            <small class="text-muted ms-2">{{ current_user.resume_path }}</small>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100 fw-semibold">
+                        <i class="bi bi-save"></i> Save Changes
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

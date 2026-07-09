@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}{{ student.name }} - Student Profile{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold"><i class="bi bi-person-circle"></i> Student Profile</h2>
+    <a href="{{ url_for('admin_students') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-arrow-left"></i> Back to Students</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center p-4">
+                <div class="icon-circle bg-primary mx-auto mb-3">
+                    <i class="bi bi-person-fill text-white fs-3"></i>
+                </div>
+                <h4 class="fw-bold">{{ student.name }}</h4>
+                <p class="text-muted mb-3">{{ student.branch or 'Branch not set' }}</p>
+                <hr>
+                <div class="text-start">
+                    <p><i class="bi bi-envelope"></i> <strong>Email:</strong> {{ student.email }}</p>
+                    <p><i class="bi bi-telephone"></i> <strong>Phone:</strong> {{ student.phone or 'Not set' }}</p>
+                    <p><i class="bi bi-book"></i> <strong>Branch:</strong> {{ student.branch or 'Not set' }}</p>
+                    <p><i class="bi bi-star"></i> <strong>CGPA:</strong>
+                        {% if student.cgpa %}
+                            <span class="badge {{ 'bg-success' if student.cgpa >= 7 else 'bg-warning text-dark' if student.cgpa >= 5 else 'bg-danger' }}">{{ student.cgpa }}</span>
+                        {% else %}
+                            Not set
+                        {% endif %}
+                    </p>
+                    <p><i class="bi bi-file-earmark-pdf"></i> <strong>Resume:</strong>
+                        {% if student.resume_path %}
+                            <a href="{{ url_for('uploaded_file', filename=student.resume_path.replace('\\', '/').split('/')[-1]) }}" target="_blank" class="btn btn-sm btn-outline-success"><i class="bi bi-download"></i> View Resume</a>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">Not uploaded</span>
+                        {% endif %}
+                    </p>
+                    <p><i class="bi bi-circle-fill {{ 'text-success' if student.is_active else 'text-danger' }}"></i> <strong>Status:</strong>
+                        {{ 'Active' if student.is_active else 'Deactivated' }}
+                    </p>
+                    <p><i class="bi bi-calendar"></i> <strong>Registered:</strong> {{ student.created_at.strftime('%d %b %Y') }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="fw-bold"><i class="bi bi-file-earmark-text"></i> Application History</h5>
+                <hr>
+                {% if applications %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Drive</th>
+                                <th>Job Title</th>
+                                <th>Company</th>
+                                <th>Interview</th>
+                                <th>Status</th>
+                                <th>Remark</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for app in applications %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ app.drive.title }}</td>
+                                <td>{{ app.drive.job_title or '-' }}</td>
+                                <td>{{ app.drive.company.name }}</td>
+                                <td>{{ app.interview_type or '-' }}</td>
+                                <td><span class="badge status-{{ app.status }}">{{ app.status|capitalize }}</span></td>
+                                <td>{{ app.remark or '-' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3">No applications found.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

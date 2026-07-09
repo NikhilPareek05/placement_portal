@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Placement Portal{% endblock %}</title>
+   
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+ 
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary-gradient shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{{ url_for('index') }}">
+                <i class="bi bi-building"></i> Placement Portal
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    {% if current_user.is_authenticated %}
+                        {% if current_user.role == 'admin' %}
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('admin_dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                    <i class="bi bi-gear"></i> Manage
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" href="{{ url_for('admin_companies') }}"><i class="bi bi-building"></i> Companies</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('admin_students') }}"><i class="bi bi-mortarboard"></i> Students</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('admin_drives') }}"><i class="bi bi-briefcase"></i> Drives</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('admin_applications') }}"><i class="bi bi-file-text"></i> Applications</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('admin_placement_history') }}"><i class="bi bi-clock-history"></i> History</a></li>
+                                </ul>
+                            </li>
+                        {% elif current_user.role == 'company' %}
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('company_dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('company_drives') }}"><i class="bi bi-briefcase"></i> My Drives</a></li>
+                            {% if current_user.is_approved %}
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('company_create_drive') }}"><i class="bi bi-plus-circle"></i> Create Drive</a></li>
+                            {% endif %}
+                        {% elif current_user.role == 'student' %}
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('student_dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('student_companies') }}"><i class="bi bi-building"></i> Organizations</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('student_drives') }}"><i class="bi bi-briefcase"></i> Drives</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('student_applications') }}"><i class="bi bi-clock-history"></i> History</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('student_profile') }}"><i class="bi bi-person"></i> Profile</a></li>
+                        {% endif %}
+                        <li class="nav-item">
+                            <a class="nav-link text-warning" href="{{ url_for('logout') }}"><i class="bi bi-box-arrow-right"></i> Logout</a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item"><a class="nav-link" href="{{ url_for('login') }}"><i class="bi bi-box-arrow-in-right"></i> Login</a></li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-plus"></i> Register
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="{{ url_for('register_student') }}"><i class="bi bi-mortarboard"></i> As Student</a></li>
+                                <li><a class="dropdown-item" href="{{ url_for('register_company') }}"><i class="bi bi-building"></i> As Company</a></li>
+                            </ul>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+  
+    <div class="container mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    
+    <main class="container my-4">
+        {% block content %}{% endblock %}
+    </main>
+
+    
+    <footer class="footer-section text-center py-3 mt-auto">
+        <div class="container">
+            <span class="text-muted">&copy; 2026 Placement Portal | IIT Madras BS Degree</span>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

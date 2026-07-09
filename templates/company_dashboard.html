@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Company Dashboard - Placement Portal{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold"><i class="bi bi-building"></i> Company Dashboard</h2>
+    <span class="badge bg-info fs-6 px-3 py-2">{{ current_user.name }}</span>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card stat-card border-0 shadow-sm text-center p-4">
+            <div class="icon-circle bg-primary mx-auto mb-3">
+                <i class="bi bi-briefcase text-white fs-3"></i>
+            </div>
+            <h2 class="fw-bold mb-0">{{ total_drives }}</h2>
+            <p class="text-muted mb-0">Total Drives</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card border-0 shadow-sm text-center p-4">
+            <div class="icon-circle bg-success mx-auto mb-3">
+                <i class="bi bi-check-circle text-white fs-3"></i>
+            </div>
+            <h2 class="fw-bold mb-0">{{ active_drives }}</h2>
+            <p class="text-muted mb-0">Active (Approved) Drives</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card border-0 shadow-sm text-center p-4">
+            <div class="icon-circle bg-warning mx-auto mb-3">
+                <i class="bi bi-people text-white fs-3"></i>
+            </div>
+            <h2 class="fw-bold mb-0">{{ total_applicants }}</h2>
+            <p class="text-muted mb-0">Total Applicants</p>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="fw-bold"><i class="bi bi-info-circle"></i> Company Details</h5>
+                <hr>
+                <p><i class="bi bi-envelope"></i> <strong>Email:</strong> {{ current_user.email }}</p>
+                {% if current_user.website %}
+                <p><i class="bi bi-globe"></i> <strong>Website:</strong> {{ current_user.website }}</p>
+                {% endif %}
+                {% if current_user.description %}
+                <p><i class="bi bi-card-text"></i> <strong>About:</strong> {{ current_user.description }}</p>
+                {% endif %}
+                <p><i class="bi bi-patch-check"></i> <strong>Status:</strong>
+                    {% if current_user.is_approved %}
+                        <span class="badge bg-success">Approved</span>
+                    {% else %}
+                        <span class="badge bg-warning text-dark">Pending Approval</span>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="fw-bold"><i class="bi bi-lightning"></i> Quick Actions</h5>
+                <hr>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ url_for('company_drives') }}" class="btn btn-outline-primary"><i class="bi bi-list-ul"></i> View Drives</a>
+                    {% if current_user.is_approved %}
+                    <a href="{{ url_for('company_create_drive') }}" class="btn btn-success"><i class="bi bi-plus-circle"></i> Create New Drive</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

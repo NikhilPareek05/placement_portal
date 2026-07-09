@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}My Drives - Placement Portal{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold"><i class="bi bi-briefcase"></i> My Placement Drives</h2>
+    <div>
+        {% if current_user.is_approved %}
+        <a href="{{ url_for('company_create_drive') }}" class="btn btn-success"><i class="bi bi-plus-circle"></i> Create Drive</a>
+        {% endif %}
+        <a href="{{ url_for('company_dashboard') }}" class="btn btn-outline-primary btn-sm ms-2"><i class="bi bi-arrow-left"></i> Dashboard</a>
+    </div>
+</div>
+
+{% if not current_user.is_approved %}
+<div class="alert alert-warning">
+    <i class="bi bi-exclamation-triangle"></i> Your company is pending admin approval. You cannot create drives until approved.
+</div>
+{% endif %}
+
+{% set upcoming = drives|selectattr('status', 'ne', 'closed')|list %}
+{% set closed = drives|selectattr('status', 'eq', 'closed')|list %}
+
+<!-- Upcoming Drives -->
+<h4 class="fw-bold mb-3"><i class="bi bi-clock"></i> Upcoming Drives</h4>
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-0">
+        {% if upcoming %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Sr No</th>
+                        <th>Drive Name</th>
+                        <th>Job Title</th>
+                        <th>Status</th>
+                        <th>Applicants</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for drive in upcoming %}
+                    <tr>
+                        <td>{{ drive.id }}</td>
+                        <td><strong>{{ drive.title }}</strong></td>
+                        <td>{{ drive.job_title or '-' }}</td>
+                        <td><span class="badge status-{{ drive.status }}">{{ drive.status|capitalize }}</span></td>
+                        <td>
+                            <a href="{{ url_for('company_applicants', drive_id=drive.id) }}" class="btn btn-outline-info btn-sm">
+                                <i class="bi bi-people"></i> {{ drive.applications|length }}
+                            </a>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-1 flex-wrap">
+                                <a href="{{ url_for('company_edit_drive', drive_id=drive.id) }}" class="btn btn-outline-primary btn-sm" title="View Details"><i class="bi bi-eye"></i></a>
+                                <a href="{{ url_for('company_edit_drive', drive_id=drive.id) }}" class="btn btn-warning btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
+                                <form method="POST" action="{{ url_for('company_close_drive', drive_id=drive.id) }}" class="d-inline">
+                                    <button class="btn btn-secondary btn-sm" title="Mark as Complete"><i class="bi bi-check-circle"></i></button>
+                                </form>
+                                <form method="POST" action="{{ url_for('company_delete_drive', drive_id=drive.id) }}" class="d-inline">
+                                    <button class="btn btn-danger btn-sm" title="Delete"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4">
+            <p class="text-muted mb-0">No upcoming drives.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Closed Drives -->
+<h4 class="fw-bold mb-3"><i class="bi bi-archive"></i> Closed Drives</h4>
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        {% if closed %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Sr No</th>
+                        <th>Drive Name</th>
+                        <th>Job Title</th>
+                        <th>Status</th>
+                        <th>Applicants</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for drive in closed %}
+                    <tr>
+                        <td>{{ drive.id }}</td>
+                        <td><strong>{{ drive.title }}</strong></td>
+                        <td>{{ drive.job_title or '-' }}</td>
+                        <td><span class="badge status-closed">Closed</span></td>
+                        <td>
+                            <a href="{{ url_for('company_applicants', drive_id=drive.id) }}" class="btn btn-outline-info btn-sm">
+                                <i class="bi bi-people"></i> {{ drive.applications|length }}
+                            </a>
+                        </td>
+                        <td>
+                            <form method="POST" action="{{ url_for('company_delete_drive', drive_id=drive.id) }}" class="d-inline">
+                                <button class="btn btn-danger btn-sm" title="Delete"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4">
+            <p class="text-muted mb-0">No closed drives.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

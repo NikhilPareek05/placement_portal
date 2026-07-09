@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}My Applications - Placement Portal{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold"><i class="bi bi-file-earmark-text"></i> Student Application History</h2>
+    <div>
+        <a href="{{ url_for('student_drives') }}" class="btn btn-success btn-sm"><i class="bi bi-briefcase"></i> Browse Drives</a>
+        <a href="{{ url_for('student_dashboard') }}" class="btn btn-outline-primary btn-sm ms-2"><i class="bi bi-arrow-left"></i> Dashboard</a>
+    </div>
+</div>
+
+<!-- Student Info -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <p class="mb-1"><strong>Student Name:</strong> {{ current_user.name }}</p>
+        <p class="mb-0"><strong>Department:</strong> {{ current_user.branch or 'Not set' }}</p>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        {% if applications %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Drive No.</th>
+                        <th>Drive</th>
+                        <th>Job Title</th>
+                        <th>Company</th>
+                        <th>Interview</th>
+                        <th>Results</th>
+                        <th>Remark</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in applications %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><strong>{{ app.drive.title }}</strong></td>
+                        <td>{{ app.drive.job_title or '-' }}</td>
+                        <td>{{ app.drive.company.name }}</td>
+                        <td>{{ app.interview_type or '-' }}</td>
+                        <td>
+                            {% if app.status == 'applied' %}
+                                <span class="badge status-applied"><i class="bi bi-hourglass-split"></i> Applied</span>
+                            {% elif app.status == 'shortlisted' %}
+                                <span class="badge status-shortlisted"><i class="bi bi-bookmark"></i> Shortlisted</span>
+                            {% elif app.status == 'selected' %}
+                                <span class="badge status-selected"><i class="bi bi-check-circle"></i> Selected</span>
+                            {% elif app.status == 'rejected' %}
+                                <span class="badge status-rejected"><i class="bi bi-x-circle"></i> Rejected</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ app.remark or '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-file-earmark-text text-muted" style="font-size: 3rem;"></i>
+            <p class="text-muted mt-2">You haven't applied to any drives yet.</p>
+            <a href="{{ url_for('student_drives') }}" class="btn btn-success"><i class="bi bi-briefcase"></i> Browse Available Drives</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit Drive' if drive else 'Create Drive' }} - Placement Portal{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold">
+                <i class="bi bi-{{ 'pencil-square' if drive else 'plus-circle' }}"></i>
+                {{ 'Edit Drive' if drive else 'Create New Drive' }}
+            </h2>
+            <a href="{{ url_for('company_drives') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-arrow-left"></i> Back to Drives</a>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('company_edit_drive', drive_id=drive.id) if drive else url_for('company_create_drive') }}">
+                    <div class="mb-3">
+                        <label for="title" class="form-label fw-semibold">Drive Name *</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-briefcase"></i></span>
+                            <input type="text" class="form-control" id="title" name="title"
+                                   value="{{ drive.title if drive else '' }}" placeholder="e.g. Campus Recruitment 2026" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="job_title" class="form-label fw-semibold">Job Title</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-person-workspace"></i></span>
+                            <input type="text" class="form-control" id="job_title" name="job_title"
+                                   value="{{ drive.job_title if drive else '' }}" placeholder="e.g. Senior Software Developer">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label fw-semibold">Job Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="4"
+                                  placeholder="Describe the role, requirements, and benefits...">{{ drive.description if drive else '' }}</textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="eligibility_criteria" class="form-label fw-semibold">Eligibility Criteria</label>
+                        <textarea class="form-control" id="eligibility_criteria" name="eligibility_criteria" rows="2"
+                                  placeholder="e.g. B.Tech in CS/IT, No active backlogs...">{{ drive.eligibility_criteria if drive else '' }}</textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="salary_package" class="form-label fw-semibold">Salary Package</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-currency-rupee"></i></span>
+                                <input type="text" class="form-control" id="salary_package" name="salary_package"
+                                       value="{{ drive.salary_package if drive else '' }}" placeholder="e.g. 12 LPA">
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="location" class="form-label fw-semibold">Location</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
+                                <input type="text" class="form-control" id="location" name="location"
+                                       value="{{ drive.location if drive else '' }}" placeholder="e.g. Bangalore">
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="min_cgpa" class="form-label fw-semibold">Minimum CGPA</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-star"></i></span>
+                                <input type="number" class="form-control" id="min_cgpa" name="min_cgpa"
+                                       step="0.1" min="0" max="10"
+                                       value="{{ drive.min_cgpa if drive else '0.0' }}" placeholder="0.0">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="last_date" class="form-label fw-semibold">Last Date to Apply</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-calendar"></i></span>
+                            <input type="date" class="form-control" id="last_date" name="last_date"
+                                   value="{{ drive.last_date.strftime('%Y-%m-%d') if drive and drive.last_date else '' }}">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100 fw-semibold">
+                        <i class="bi bi-{{ 'save' if drive else 'plus-circle' }}"></i>
+                        {{ 'Update Drive' if drive else 'Create Drive' }}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
